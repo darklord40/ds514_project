@@ -76,6 +76,49 @@ at_risk
 
 **สรุปผล:**
 จากการทดสอบเปรียบเทียบโมเดล พบว่า **XGBoost** ให้ประสิทธิภาพโดยรวมสูงที่สุดทั้งค่า Accuracy เเต่ในขณะที่ **Logistic Regression** มีจุดเด่นที่ค่า Recall ที่มีค่ามากที่สุด เหมาะกับการใช้เป็นโมเดลหลักในระบบเตือนภัย จึงเลือก Logistic Regression โดยการเลือกโมเดลนั้นไม่ควรดูที่ Accuracy อย่างเดียว ควรดู Recall เเละ Precision ด้วย
+
+
+## 9  Model Selection & Evaluation (Nested Cross-Validation)
+
+เพื่อป้องกันปัญหา **Data Leakage** และให้ได้ค่าการประเมินประสิทธิภาพโมเดลที่แม่นยำและเป็นธรรมที่สุด โปรเจกต์นี้จึงเลือกใช้เทคนิค **Nested Cross-Validation** ร่วมกับการปรับจูนพารามิเตอร์ (**Hyperparameter Tuning**) และจัดการปัญหาข้อมูลไม่สมดุล (**Imbalanced Data**)
+
+### 🛠️ ระเบียบวิธีวิจัย (Methodology)
+
+* **Validation Strategy (2-Layer Stratified K-Fold):**
+  * **Outer Loop (5-Fold):** แบ่งข้อมูลเป็น 5 ส่วนเพื่อประเมินประสิทธิภาพที่แท้จริงของโมเดลบนข้อมูลที่ไม่เคยเห็นมาก่อน (Unseen Data)
+  * **Inner Loop (3-Fold):** ค้นหาค่า Hyperparameters ที่ดีที่สุดภายในชุดข้อมูลฝึกสอนของแต่ละรอบโดยไม่ให้ข้อมูลรั่วไหลไปยังชุดทดสอบ
+* **Imbalanced Data Handling:** 
+  * ใช้พารามิเตอร์ `class_weight='balanced'` สำหรับโมเดล Logistic Regression และ Random Forest
+  * คำนวณสัดส่วนน้ำหนัก `scale_pos_weight` ($\frac{\text{Negative}}{\text{Positive}}$) เพื่อปรับสมดุลให้กับโมเดล XGBoost
+* **Evaluation Metric:** ใช้ **F1-Score** เป็นเกณฑ์หลักในการตัดสิน เพื่อสร้างสมดุลระหว่างค่า Precision และ Recall ในชุดข้อมูลที่มีความไม่สมดุล
+
+### 📈 ผลการเปรียบเทียบประสิทธิภาพโมเดล (Benchmark Results)
+
+จากการทดสอบโมเดลทั้ง 3 ตระกูลด้วย Nested Cross-Validation (5-Fold Outer CV) ได้ผลลัพธ์ดังนี้:
+
+| Model | Preprocessing | F1-Score (Mean ± Std) | Status |
+| :--- | :--- | :---: | :---: |
+| **Logistic Regression** | `StandardScaler` | 0.8530 ± 0.0279 | - |
+| **Random Forest** | None | `[ใส่ค่าเฉลี่ย] ± [ใส่ค่า SD]` | - |
+| **XGBoost** | None | `[ใส่ค่าเฉลี่ย] ± [ใส่ค่า SD]` | 🏆 **Winner** *(ปรับแก้ตามผลจริง)* |
+
+### 🏆 บทสรุปและการสร้างโมเดลตัวจริง (Final Model Deployment)
+
+1. **โมเดลที่ชนะการคัดเลือก:** จากผลการประเมินพบว่า **[ใส่ชื่อโมเดลที่ชนะ เช่น XGBoost]** ทำคะแนน F1-Score เฉลี่ยได้สูงสุดที่ **[ใส่คะแนนเฉลี่ย]** (ค่าเบี่ยงเบนมาตรฐาน **± [ใส่ค่า SD]**) แสดงให้เห็นถึงความแม่นยำและความเสถียรในการจำแนกข้อมูลได้ดีที่สุดเมื่อเทียบกับโมเดลอื่น
+2. **การฝึกสอนโมเดลตัวจริง (Retraining on Full Dataset):** นำโครงสร้างของโมเดลผู้ชนะมาทำ `GridSearchCV` (3-Fold CV) อีกรอบบนข้อมูลทั้งหมด 100% (`X, y`) เพื่อดึงประสิทธิภาพสูงสุดของข้อมูลที่มีอยู่
+3. **พารามิเตอร์ที่ดีที่สุด (Best Hyperparameters):**
+   ```python
+   # นำผลลัพธ์จาก final_grid_search.best_params_ มาวางตรงนี้
+   {
+       'xgb__learning_rate': 0.1,
+       'xgb__max_depth': 5,
+       'xgb__n_estimators': 200,
+       'xgb__scale_pos_weight': 1
+   }
+
+
+
+
 ## 9. สรุปผลการวิเคราะห์ (Findings)
 - อัตราการส่งการบ้าน (Homework Rate) และคะแนนก่อนเรียน (pre_test) เป็นปัจจัยสำคัญที่สุดในการทำนายความเสี่ยงสอบตก (at_risk)
 - กลุ่มนักศึกษาที่ไม่เรียนคอร์สเตรียมสอบ (test preparation course) และสวัสดิการอาหารกลางวันแบบไม่มาตรฐาน มีแนวโน้มติดกลุ่มเสี่ยงสูงกว่ากลุ่มอื่นอย่างชัดเจน
