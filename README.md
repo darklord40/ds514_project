@@ -96,28 +96,21 @@ at_risk
 
 จากการทดสอบโมเดลทั้ง 3 ตระกูลด้วย Nested Cross-Validation (5-Fold Outer CV) ได้ผลลัพธ์ดังนี้:
 
-| Model | F1-Score (Mean ± Std) | Status |
-| :---  | :---: | :---: |
-| **Logistic Regression** |  0.8530 ± 0.0279 | - |
-| **Random Forest**  | 0.8486 ± 0.0228 | - |
-| **XGBoost** | 0.8508 ± 0.0144 | 🏆 **Winner** *Logistic Regression* |
-พารามิเตอร์ที่ดีที่สุดสำหรับข้อมูลชุดเต็ม: {'logreg__C': 0.1, 'logreg__class_weight': None, 'logreg__max_iter': 1000, 'logreg__penalty': 'l2', 'logreg__solver': 'liblinear'}
+| Model | F1-Score (Mean ± Std) | 
+| :---  | :---: | 
+| **Logistic Regression** |  0.8530 ± 0.0279 |
+| **Random Forest**  | 0.8486 ± 0.0228 | 
+| **XGBoost** | 0.8508 ± 0.0144 | 
+
 ### 🏆 บทสรุปและการสร้างโมเดลตัวจริง (Final Model Deployment)
 
-1. **โมเดลที่ชนะการคัดเลือก:** จากผลการประเมินพบว่า **[ใส่ชื่อโมเดลที่ชนะ เช่น XGBoost]** ทำคะแนน F1-Score เฉลี่ยได้สูงสุดที่ **[ใส่คะแนนเฉลี่ย]** (ค่าเบี่ยงเบนมาตรฐาน **± [ใส่ค่า SD]**) แสดงให้เห็นถึงความแม่นยำและความเสถียรในการจำแนกข้อมูลได้ดีที่สุดเมื่อเทียบกับโมเดลอื่น
-2. **การฝึกสอนโมเดลตัวจริง (Retraining on Full Dataset):** นำโครงสร้างของโมเดลผู้ชนะมาทำ `GridSearchCV` (3-Fold CV) อีกรอบบนข้อมูลทั้งหมด 100% (`X, y`) เพื่อดึงประสิทธิภาพสูงสุดของข้อมูลที่มีอยู่
-3. **พารามิเตอร์ที่ดีที่สุด (Best Hyperparameters):**
+1. **โมเดลที่ชนะการคัดเลือก:** จากผลการประเมินพบว่า **Logistic Regression** ทำคะแนน F1-Score เฉลี่ยได้สูงสุดที่ 0.8530 (ค่าเบี่ยงเบนมาตรฐาน ± 0.0279) แสดงให้เห็นถึงความแม่นยำและความเสถียรในการจำแนกข้อมูลได้ดีที่สุดเมื่อเทียบกับโมเดลอื่น
+2. **พารามิเตอร์ที่ดีที่สุด (Best Hyperparameters):**
    ```python
    # นำผลลัพธ์จาก final_grid_search.best_params_ มาวางตรงนี้
    {
-       'xgb__learning_rate': 0.1,
-       'xgb__max_depth': 5,
-       'xgb__n_estimators': 200,
-       'xgb__scale_pos_weight': 1
+    'logreg__C': 0.1, 'logreg__class_weight': None, 'logreg__max_iter': 1000, 'logreg__penalty': 'l2', 'logreg__solver': 'liblinear'
    }
-
-
-
 
 ## 9. สรุปผลการวิเคราะห์ (Findings)
 - อัตราการส่งการบ้าน (Homework Rate) และคะแนนก่อนเรียน (pre_test) เป็นปัจจัยสำคัญที่สุดในการทำนายความเสี่ยงสอบตก (at_risk)
