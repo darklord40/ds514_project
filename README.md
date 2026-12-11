@@ -96,12 +96,12 @@ at_risk
 
 จากการทดสอบโมเดลทั้ง 3 ตระกูลด้วย Nested Cross-Validation (5-Fold Outer CV) ได้ผลลัพธ์ดังนี้:
 
-| Model | Preprocessing | F1-Score (Mean ± Std) | Status |
-| :--- | :--- | :---: | :---: |
-| **Logistic Regression** | `StandardScaler` | 0.8530 ± 0.0279 | - |
-| **Random Forest** | None | `[ใส่ค่าเฉลี่ย] ± [ใส่ค่า SD]` | - |
-| **XGBoost** | None | `[ใส่ค่าเฉลี่ย] ± [ใส่ค่า SD]` | 🏆 **Winner** *(ปรับแก้ตามผลจริง)* |
-
+| Model | F1-Score (Mean ± Std) | Status |
+| :---  | :---: | :---: |
+| **Logistic Regression** |  0.8530 ± 0.0279 | - |
+| **Random Forest**  | 0.8486 ± 0.0228 | - |
+| **XGBoost** | 0.8508 ± 0.0144 | 🏆 **Winner** *Logistic Regression* |
+พารามิเตอร์ที่ดีที่สุดสำหรับข้อมูลชุดเต็ม: {'logreg__C': 0.1, 'logreg__class_weight': None, 'logreg__max_iter': 1000, 'logreg__penalty': 'l2', 'logreg__solver': 'liblinear'}
 ### 🏆 บทสรุปและการสร้างโมเดลตัวจริง (Final Model Deployment)
 
 1. **โมเดลที่ชนะการคัดเลือก:** จากผลการประเมินพบว่า **[ใส่ชื่อโมเดลที่ชนะ เช่น XGBoost]** ทำคะแนน F1-Score เฉลี่ยได้สูงสุดที่ **[ใส่คะแนนเฉลี่ย]** (ค่าเบี่ยงเบนมาตรฐาน **± [ใส่ค่า SD]**) แสดงให้เห็นถึงความแม่นยำและความเสถียรในการจำแนกข้อมูลได้ดีที่สุดเมื่อเทียบกับโมเดลอื่น
