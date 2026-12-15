@@ -29,9 +29,9 @@ at_risk
 ### ตัวแปรอิสระ (Features)
 ### Ordinal Variables
 
-| Column Name | Data Type | คำอธิบาย | ค่าที่เป็นไปได้ / ช่วงข้อมูล |
+| Column Name | Data Type | คำอธิบาย |
 | :--- | :--- | :--- | :--- |
-| `parental level of education` | Categorical | ระดับการศึกษาสูงสุดของผู้ปกครอง | `some high school`, `high school`, `some college`, `associate's degree`, `bachelor's degree`, `master's degree` |
+| `parental level of education` | Categorical | ระดับการศึกษาสูงสุดของผู้ปกครอง | 
 ### Numerical Variables
 - pre_test
 - homework_rate
