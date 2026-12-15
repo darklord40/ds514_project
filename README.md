@@ -32,7 +32,6 @@ at_risk
 ตัวแปรอิสระ (Features)
 
 Ordinal Variables
-* parental level of education
 
 | Column Name | Data Type | คำอธิบาย | ค่าที่เป็นไปได้ / ช่วงข้อมูล |
 | :--- | :--- | :--- | :--- |
