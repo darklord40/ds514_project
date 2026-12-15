@@ -67,7 +67,7 @@ at_risk
 - Recall
 - F1-Score
 - Confusion Matrix
-## 8. ผลการทดลอง (Results)
+## 8. ผลการทดลอง (Results) Threshold = 0.4
 | Model | Accuracy | Precision | Recall | F1-Score | ROC-AUC |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | Logistic Regression | 88.50% | 75.00% | 91.53% | 0.8244 | 0.9758 |
@@ -82,7 +82,7 @@ at_risk
 
 เพื่อป้องกันปัญหา **Data Leakage** และให้ได้ค่าการประเมินประสิทธิภาพโมเดลที่แม่นยำและเป็นธรรมที่สุด โปรเจกต์นี้จึงเลือกใช้เทคนิค **Nested Cross-Validation** ร่วมกับการปรับจูนพารามิเตอร์ (**Hyperparameter Tuning**) และจัดการปัญหาข้อมูลไม่สมดุล (**Imbalanced Data**)
 
-### 🛠️ ระเบียบวิธีวิจัย (Methodology)
+### 🛠️ ระเบียบวิธีวิจัย (Methodology) Threshold = 0.4
 
 * **Validation Strategy (2-Layer Stratified K-Fold):**
   * **Outer Loop (5-Fold):** แบ่งข้อมูลเป็น 5 ส่วนเพื่อประเมินประสิทธิภาพที่แท้จริงของโมเดลบนข้อมูลที่ไม่เคยเห็นมาก่อน (Unseen Data)
