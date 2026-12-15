@@ -28,6 +28,7 @@ at_risk
 - 1 = มีความเสี่ยงที่จะสอบตก
 ### ตัวแปรอิสระ (Features)
 ### Ordinal Variables
+
 ตัวแปรอิสระ (Features)
 
 Ordinal Variables
@@ -46,7 +47,6 @@ Ordinal Variables
 | `Average_Score` | Float | คะแนนเฉลี่ยของ 3 วิชา (Math, Reading, Writing) | `0.00 - 100.00` |
 | `Round` | Float | ค่า `Average_Score` ที่ปัดเศษทศนิยม 2 ตำแหน่ง | `0.00 - 100.00` |
 | `Pass_Status` | Binary | สถานะผลการเรียน (`0` = ไม่ผ่าน, `1` = ผ่าน) | `0`, `1` |
-
 ### Numerical Variables
 - pre_test
 - homework_rate
