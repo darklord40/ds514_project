@@ -33,8 +33,6 @@ at_risk
 | :--- | :--- | :--- |
 | `parental level of education` | Categorical | ระดับการศึกษาสูงสุดของผู้ปกครอง | 
 ### Numerical Variables
-- pre_test
-- homework_rate
 
 | Column Name | Data Type | คำอธิบาย | 
 | :--- | :--- | :--- | 
@@ -44,17 +42,13 @@ at_risk
 | `reading score` | Integer | คะแนนสอบวิชาการอ่าน |
 | `writing score` | Integer | คะแนนสอบวิชาการเขียน |
 | `Average_Score` | Float | คะแนนเฉลี่ยของ 3 วิชา (Math, Reading, Writing) |
-| `Pass_Status` | Binary | สถานะผลการเรียน (`0` = ไม่ผ่าน, `1` = ผ่าน) | `0`, `1` |
+| `Pass_Status` | Binary | สถานะผลการเรียน (`0` = ไม่ผ่าน, `1` = ผ่าน) |
 
 ### Categorical Variables
-- gender
-- lunch
-- test preparation course
 
 | Column Name | Data Type | คำอธิบาย | 
 | :--- | :--- | :--- |
 | `gender` | Categorical | เพศของนักเรียน | 
-| `race/ethnicity` | Categorical | กลุ่มประชากร/เชื้อชาติ | 
 | `lunch` | Categorical | ประเภทสวัสดิการอาหารกลางวัน |
 | `test preparation course` | Categorical | สถานะการเข้าคอร์สเตรียมสอบ |
 
