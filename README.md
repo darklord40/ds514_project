@@ -28,7 +28,11 @@ at_risk
 - 1 = มีความเสี่ยงที่จะสอบตก
 ### ตัวแปรอิสระ (Features)
 ### Ordinal Variables
-- parental level of education
+ตัวแปรอิสระ (Features)
+
+Ordinal Variables
+* parental level of education
+
 | Column Name | Data Type | คำอธิบาย | ค่าที่เป็นไปได้ / ช่วงข้อมูล |
 | :--- | :--- | :--- | :--- |
 | `gender` | Categorical | เพศของนักเรียน | `female`, `male` |
