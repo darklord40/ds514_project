@@ -30,7 +30,7 @@ at_risk
 ### Ordinal Variables
 
 | Column Name | Data Type | คำอธิบาย |
-| :--- | :--- | :--- | :--- |
+| :--- | :--- | :--- |
 | `parental level of education` | Categorical | ระดับการศึกษาสูงสุดของผู้ปกครอง | 
 ### Numerical Variables
 - pre_test
