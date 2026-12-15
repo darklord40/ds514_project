@@ -39,26 +39,25 @@ at_risk
 | Column Name | Data Type | คำอธิบาย | 
 | :--- | :--- | :--- | 
 | `pre_test` | Integer | คะเเนนก่อนเรียน | 
-| `homework_rate` | Integer | อัตราการส่งการบ้าน | 
+| `homework_rate` | Float | อัตราการส่งการบ้าน | 
+| `math score` | Integer | คะแนนสอบวิชาคณิตศาสตร์ |
+| `reading score` | Integer | คะแนนสอบวิชาการอ่าน |
+| `writing score` | Integer | คะแนนสอบวิชาการเขียน |
+| `Average_Score` | Float | คะแนนเฉลี่ยของ 3 วิชา (Math, Reading, Writing) |
+| `Pass_Status` | Binary | สถานะผลการเรียน (`0` = ไม่ผ่าน, `1` = ผ่าน) | `0`, `1` |
 
 ### Categorical Variables
 - gender
 - lunch
 - test preparation course
 
-| Column Name | Data Type | คำอธิบาย | ค่าที่เป็นไปได้ / ช่วงข้อมูล |
+| Column Name | Data Type | คำอธิบาย | 
 | :--- | :--- | :--- | :--- |
-| `gender` | Categorical | เพศของนักเรียน | `female`, `male` |
-| `race/ethnicity` | Categorical | กลุ่มประชากร/เชื้อชาติ | `group A`, `group B`, `group C`, `group D`, `group E` |
-| `parental level of education` | Categorical | ระดับการศึกษาสูงสุดของผู้ปกครอง | `some high school`, `high school`, `some college`, `associate's degree`, `bachelor's degree`, `master's degree` |
-| `lunch` | Categorical | ประเภทสวัสดิการอาหารกลางวัน | `standard`, `free/reduced` |
-| `test preparation course` | Categorical | สถานะการเข้าคอร์สเตรียมสอบ | `none`, `completed` |
-| `math score` | Integer | คะแนนสอบวิชาคณิตศาสตร์ | `0 - 100` |
-| `reading score` | Integer | คะแนนสอบวิชาการอ่าน | `0 - 100` |
-| `writing score` | Integer | คะแนนสอบวิชาการเขียน | `0 - 100` |
-| `Average_Score` | Float | คะแนนเฉลี่ยของ 3 วิชา (Math, Reading, Writing) | `0.00 - 100.00` |
-| `Round` | Float | ค่า `Average_Score` ที่ปัดเศษทศนิยม 2 ตำแหน่ง | `0.00 - 100.00` |
-| `Pass_Status` | Binary | สถานะผลการเรียน (`0` = ไม่ผ่าน, `1` = ผ่าน) | `0`, `1` |
+| `gender` | Categorical | เพศของนักเรียน | 
+| `race/ethnicity` | Categorical | กลุ่มประชากร/เชื้อชาติ | 
+| `lunch` | Categorical | ประเภทสวัสดิการอาหารกลางวัน |
+| `test preparation course` | Categorical | สถานะการเข้าคอร์สเตรียมสอบ |
+
 # 6. การวิเคราะห์ข้อมูลเชิงสำรวจ (Exploratory Data Analysis: EDA)
 - ตรวจสอบการกระจายของข้อมูลแต่ละตัวแปร
 - วิเคราะห์ความสัมพันธ์ระหว่างตัวแปรด้วย Correlation Heatmap
