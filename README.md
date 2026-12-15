@@ -52,7 +52,7 @@ at_risk
 - test preparation course
 
 | Column Name | Data Type | คำอธิบาย | 
-| :--- | :--- | :--- | :--- |
+| :--- | :--- | :--- |
 | `gender` | Categorical | เพศของนักเรียน | 
 | `race/ethnicity` | Categorical | กลุ่มประชากร/เชื้อชาติ | 
 | `lunch` | Categorical | ประเภทสวัสดิการอาหารกลางวัน |
