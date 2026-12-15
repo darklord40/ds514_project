@@ -29,10 +29,6 @@ at_risk
 ### ตัวแปรอิสระ (Features)
 ### Ordinal Variables
 
-ตัวแปรอิสระ (Features)
-
-Ordinal Variables
-
 | Column Name | Data Type | คำอธิบาย | ค่าที่เป็นไปได้ / ช่วงข้อมูล |
 | :--- | :--- | :--- | :--- |
 | `gender` | Categorical | เพศของนักเรียน | `female`, `male` |
