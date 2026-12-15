@@ -98,9 +98,9 @@ at_risk
 
 | Model | F1-Score (Mean ± Std) | 
 | :---  | :---: | 
-| **Logistic Regression** |  0.8530 ± 0.0279 |
-| **Random Forest**  | 0.8486 ± 0.0228 | 
-| **XGBoost** | 0.8508 ± 0.0144 | 
+| **Logistic Regression** |  0.8574 ± 0.0169 |
+| **Random Forest**  | 0.8246 ± 0.0234 | 
+| **XGBoost** | 0.8481 ± 0.0120 | 
 
 ### 🏆 บทสรุปและการสร้างโมเดลตัวจริง (Final Model Deployment)
 
@@ -109,7 +109,7 @@ at_risk
    ```python
    # นำผลลัพธ์จาก final_grid_search.best_params_ มาวางตรงนี้
    {
-    'logreg__C': 0.1, 'logreg__class_weight': None, 'logreg__max_iter': 1000, 'logreg__penalty': 'l2', 'logreg__solver': 'liblinear'
+    'logreg__C': 0.1, 'logreg__class_weight': None, 'logreg__max_iter': 1000, 'logreg__penalty': 'l1', 'logreg__solver': 'saga'
    }
 
 ## 9. สรุปผลการวิเคราะห์ (Findings)
