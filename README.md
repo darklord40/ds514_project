@@ -167,6 +167,16 @@
 
 **ข้อสังเกตเชิงปริมาณ:** ค่าส่วนเบี่ยงเบนมาตรฐาน (Std F1) อยู่ในระดับต่ำ แสดงให้เห็นว่าโมเดลมีความเสถียรและไม่ไวต่อการสุ่มแบ่งข้อมูล นอกจากนี้ การเลือกใช้ Threshold ที่ `0.4` (ต่ำกว่าค่ามาตรฐาน 0.5) ช่วยลดจำนวน **False Negative (FN)** ซึ่งเป็นกลุ่มเสี่ยงที่โมเดลอาจตรวจไม่พบให้อยู่ในระดับต่ำ (`33` ราย)
 
+**(Best Hyperparameters) ในเเต่ละรอบของ Fold ทั้งหมด 5 รอบ**
+
+| Fold | F1-Score | `logreg__C` | `logreg__class_weight` | `logreg__max_iter` | `logreg__penalty` | `logreg__solver` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Fold 1 | 0.8361 | 1 | None | 1000 | l2 | liblinear |
+| Fold 2 | 0.8730 | 10 | None | 1000 | l1 | liblinear |
+| Fold 3 | 0.8780 | 1 | None | 1000 | l2 | liblinear |
+| Fold 4 | 0.8595 | 1 | None | 1000 | l2 | saga |
+| Fold 5 | 0.8403 | 1 | None | 1000 | l1 | liblinear |
+
 **พารามิเตอร์ที่ดีที่สุด (Best Hyperparameters):** หลังจากการทำ  Nested Out-of-Fold (OOF) Prediction
 ```python
 {
