@@ -148,8 +148,7 @@
 | **Recall (Sensitivity)** | `[88.81]%` | ความสามารถในการตรวจจับกลุ่มเสี่ยงที่เกิดขึ้นจริง |
 | **F1-Score (Pooled OOF)** | `[0.8576]` | ค่าเฉลี่ยฮาร์มอนิกระหว่าง Precision และ Recall จากข้อมูลรวม 1,000 แถว |
 | **ROC-AUC** | `[0.9778]` | ประสิทธิภาพในการจำแนกคลาสในทุกระดับ Threshold |
-| **Nested CV F1 (Mean ± Std)** | `[0.8574 ± 0.0169
-]` | ค่าเฉลี่ยและความเสถียร (Stability) ของโมเดลข้าม 5 Outer Folds |
+| **Nested CV F1 (Mean ± Std)** | `[0.8574 ± 0.0169]` | ค่าเฉลี่ยและความเสถียร (Stability) ของโมเดลข้าม 5 Outer Folds |
 
 ### Confusion Matrix Analysis ($N = 1,000$, Threshold = 0.4)
 
