@@ -128,3 +128,45 @@
     'logreg__penalty': 'l1',
     'logreg__solver': 'saga'
 }
+# Model Evaluation & Error Analysis via Nested Out-of-Fold (OOF) Prediction
+
+เอกสารฉบับนี้สรุปกระบวนการประเมินประสิทธิภาพโมเดลขั้นสุดท้าย การวิเคราะห์ความผิดพลาด (Error Analysis) และแนวทางการสร้างโมเดลเพื่อนำไปใช้งานจริง (Final Production Model) โดยประยุกต์ใช้ระเบียบวิธี **Nested Out-of-Fold (OOF) Cross-Validation** เพื่อป้องกันปัญหา **Data Leakage** และลดอคติในการประเมินผล (Optimistic Bias)
+
+---
+
+## 1. Methodology: Nested Out-of-Fold (OOF) Strategy
+
+ในการประเมินประสิทธิภาพโมเดลบนชุดข้อมูลที่มีขนาดจำกัด ($N = 1,000$) หากนำโมเดลที่ผ่านการจูนพารามิเตอร์แล้ว (`final_best_model`) มาประเมินผลซ้ำบนข้อมูลเดิม จะก่อให้เกิด Data Leakage ส่งผลให้ค่าชี้วัดประสิทธิภาพสูงเกินความเป็นจริง (Overly Optimistic)
+
+โครงการนี้จึงออกแบบการประเมินผลด้วย **Nested Cross-Validation (5 Outer Folds)** ร่วมกับ **Out-of-Fold Prediction** โดยมีหลักการสำคัญดังนี้:
+
+1. **Isolation of Evaluation & Tuning:** ในแต่ละ Outer Fold ($k = 1, \dots, 5$) ข้อมูลถูกแบ่งออกเป็น Training Set (80%) และ Validation Set (20%) โดยกระบวนการปรับจูน Hyperparameters (`GridSearchCV` ผ่าน Inner CV) และ Feature Scaling (`StandardScaler` ภายใน `Pipeline`) จะกระทำ**เฉพาะบน Training Set** เท่านั้น
+2. **Model Re-initialization:** ใช้คำสั่ง `clone()` เพื่อสร้างอินสแตนซ์ของโมเดลใหม่ที่ปราศจากความรู้เดิมในทุกๆ รอบของ Outer Fold เพื่อรับประกันว่า Validation Set ในแต่ละรอบไม่เคยถูกพบเห็นโดยโมเดลที่ทำการทำนาย
+3. **Pooled Out-of-Fold Evaluation:** นำค่าความน่าจะเป็น ($\hat{p}$) จาก Validation Set ของทั้ง 5 รอบมาประกอบรวมกันกลับไปยังดัชนีเดิมจนครบ 100% ของชุดข้อมูล ($N = 1,000$) และตัดสินคลาสด้วยเกณฑ์ความน่าจะเป็นคงที่ (**Fixed Threshold = 0.4**) เพื่อสร้าง Confusion Matrix ภาพรวม
+
+---
+
+## 2. Performance Evaluation Summary
+
+โมเดลที่ผ่านการคัดเลือกเป็นอันดับหนึ่งคือ **Logistic Regression** โดยผลลัพธ์จากการประเมินแบบ Pooled Out-of-Fold (Threshold = `0.4`) แสดงรายละเอียดดังตารางต่อไปนี้:
+
+| Metric | Value | Description |
+| :--- | :---: | :--- |
+| **Accuracy** | `[XX.XX]%` | ความถูกต้องโดยรวมของโมเดล |
+| **Precision** | `[XX.XX]%` | ความแม่นยำในการทำนายกลุ่มเสี่ยง (Class 1) |
+| **Recall (Sensitivity)** | `[XX.XX]%` | ความสามารถในการตรวจจับกลุ่มเสี่ยงที่เกิดขึ้นจริง |
+| **F1-Score (Pooled OOF)** | `[0.8614]` | ค่าเฉลี่ยฮาร์มอนิกระหว่าง Precision และ Recall จากข้อมูลรวม 1,000 แถว |
+| **ROC-AUC** | `[0.XXXX]` | ประสิทธิภาพในการจำแนกคลาสในทุกระดับ Threshold |
+| **Nested CV F1 (Mean ± Std)** | `[0.XXXX ± 0.XXXX]` | ค่าเฉลี่ยและความเสถียร (Stability) ของโมเดลข้าม 5 Outer Folds |
+
+### Confusion Matrix Analysis ($N = 1,000$, Threshold = 0.4)
+
+| Actual \ Predicted | Normal (0) | Risk (1) |
+| :--- | :---: | :---: |
+| **Normal (0)** | **TN = 655** | FP = 50 |
+| **Risk (1)** | FN = 34 | **TP = 261** |
+
+## 6. Methodological Limitations
+
+เพื่อความสมบูรณ์ทางวิชาการ ข้อจำกัดที่ควรระบุในการนำเสนอ ได้แก่:
+* **Model Selection Bias:** แม้การประเมินผลภายในลูป Nested OOF จะปราศจาก Data Leakage ในระดับข้อมูล แต่การคัดเลือกตัวแทนโมเดล (`best_model_name`) และเกณฑ์ตัดเกรด (`FIXED_TH = 0.4`) เป็นพารามิเตอร์ที่ถูกกำหนดไว้ล่วงหน้าจากภาพรวมของโครงการ
