@@ -147,7 +147,7 @@
 
 
 
-## ประสิทธิภาพแบบ Out-of-Fold (OOF) ของโมเดลผู้ชนะ
+## ประสิทธิภาพแบบ Out-of-Fold (OOF) ของโมเดลผู้ชนะ (Logistic Regression)
 
 เมื่อนำผลทำนาย OOF ทั้ง 5 Folds (รวม 1,000 แถว) ของ **Logistic Regression** มาประเมินที่ Threshold = `0.4`:
 
