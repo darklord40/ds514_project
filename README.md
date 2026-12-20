@@ -104,106 +104,88 @@
 **สรุปผลเบื้องต้น:**
 จากการทดสอบเปรียบเทียบโมเดล พบว่า **XGBoost** ให้ค่า Accuracy สูงที่สุด แต่ในขณะที่ **Logistic Regression** มีจุดเด่นที่ค่า **Recall** และ **ROC-AUC** สูงที่สุด เหมาะกับการใช้เป็นโมเดลหลักในระบบเตือนภัย จึงเลือก **Logistic Regression** โดยการเลือกโมเดลไม่ควรดูที่ Accuracy อย่างเดียว แต่ควรดู Recall, Precision และ F1-Score ร่วมกัน
 
-## 9. Model Selection & Evaluation (Nested Cross-Validation)
-เพื่อป้องกันปัญหา **Data Leakage** และให้ได้ค่าการประเมินประสิทธิภาพโมเดลที่แม่นยำและเป็นธรรมที่สุด โปรเจกต์นี้จึงเลือกใช้เทคนิค **Nested Cross-Validation** ร่วมกับการปรับจูนพารามิเตอร์ (**Hyperparameter Tuning**) และจัดการปัญหาข้อมูลไม่สมดุล (**Imbalanced Data**)
 
-### ระเบียบวิธีวิจัย (Methodology) Threshold = 0.4
-- **Validation Strategy (2-Layer Stratified K-Fold):**
-  - **Outer Loop (5-Fold):** แบ่งข้อมูลเป็น 5 ส่วนเพื่อประเมินประสิทธิภาพที่แท้จริงของโมเดลบนข้อมูลที่ไม่เคยเห็นมาก่อน (`Unseen Data`)
-  - **Inner Loop (3-Fold):** ค้นหาค่า Hyperparameters ที่ดีที่สุดภายในชุดข้อมูลฝึกสอนของแต่ละรอบโดยไม่ให้ข้อมูลรั่วไหลไปยังชุดทดสอบ
-- **Imbalanced Data Handling:**
-  - ใช้พารามิเตอร์ `class_weight='balanced'` สำหรับโมเดล Logistic Regression และ Random Forest
-  - คำนวณสัดส่วนน้ำหนัก `scale_pos_weight` ($\frac{\text{Negative}}{\text{Positive}}$) เพื่อปรับสมดุลให้กับโมเดล XGBoost
-- **Evaluation Metric:** ใช้ **F1-Score** เป็นเกณฑ์หลักในการตัดสิน เพื่อสร้างสมดุลระหว่างค่า Precision และ Recall ในชุดข้อมูลที่มีความไม่สมดุล
+## 9. Student Risk Prediction using Nested Cross-Validation & Out-of-Fold (OOF) Evaluation
 
-### ผลการเปรียบเทียบประสิทธิภาพโมเดล (Benchmark Results)
-จากการทดสอบโมเดลทั้ง 3 ตระกูลด้วย Nested Cross-Validation (5-Fold Outer CV) ได้ผลลัพธ์ดังนี้:
+บทความนี้สรุปกระบวนการทดลองสร้างโมเดล Machine Learning เพื่อทำนายกลุ่มเสี่ยง (Risk Prediction) จำนวน 1,000 ตัวอย่าง โดยเน้นการออกแบบ Pipeline ที่ **ป้องกัน Data Leakage** อย่างรัดกุมด้วยเทคนิค **Nested Cross-Validation (Nested CV)** และการประเมินผลแบบ **Out-of-Fold (OOF)** ภายใต้เกณฑ์การตัดสินใจแบบกำหนดค่า Threshold คงที่ (`FIXED_TH = 0.4`)
 
-| Model | F1-Score (Mean ± Std) |
-| :--- | :---: |
-| **Logistic Regression** | **0.8574 ± 0.0169** |
-| **Random Forest** | 0.8246 ± 0.0234 |
-| **XGBoost** | 0.8481 ± 0.0120 |
+---
 
-### บทสรุปและการสร้างโมเดลตัวจริง (Final Model Deployment)
+## แนวคิดและจุดเด่นของการทดลอง (Methodology)
 
-1. **โมเดลที่ชนะการคัดเลือก:** จากผลการประเมินพบว่า **Logistic Regression** ทำคะแนน F1-Score เฉลี่ยได้สูงสุดที่ **0.8574 ± 0.0169** แสดงให้เห็นถึงความแม่นยำและความเสถียรในการจำแนกข้อมูลได้ดีที่สุดเมื่อเทียบกับโมเดลอื่น
-2. **พารามิเตอร์ที่ดีที่สุด (Best Hyperparameters):**
-```python
-{
-    'logreg__C': 0.1,
-    'logreg__class_weight': None,
-    'logreg__max_iter': 1000,
-    'logreg__penalty': 'l1',
-    'logreg__solver': 'saga'
-}
-```
-# 10. Model Evaluation & Error Analysis via Nested Out-of-Fold (OOF) Prediction
+เพื่อให้ได้ผลการประเมินที่แม่นยำและสะท้อนประสิทธิภาพจริงเมื่อเจอข้อมูลที่ไม่เคยเห็นมาก่อน (Unseen Data) การทดลองนี้จึงออกแบบกระบวนการดังนี้:
 
-สรุปกระบวนการประเมินประสิทธิภาพโมเดลขั้นสุดท้าย การวิเคราะห์ความผิดพลาด (Error Analysis) และแนวทางการสร้างโมเดลเพื่อนำไปใช้งานจริง (Final Production Model) โดยประยุกต์ใช้ระเบียบวิธี **Nested Out-of-Fold (OOF) Cross-Validation** เพื่อป้องกันปัญหา **Data Leakage** และลดอคติในการประเมินผล (Optimistic Bias)
-ในการประเมินประสิทธิภาพโมเดลบนชุดข้อมูลที่มีขนาดจำกัด ($N = 1,000$) หากนำโมเดลที่ผ่านการจูนพารามิเตอร์แล้ว (`final_best_model`) มาประเมินผลซ้ำบนข้อมูลเดิม จะก่อให้เกิด Data Leakage ส่งผลให้ค่าชี้วัดประสิทธิภาพสูงเกินความเป็นจริง (Overly Optimistic) จึงใช้การออกแบบการประเมินผลด้วย **Nested Cross-Validation (5 Outer Folds)** ร่วมกับ **Out-of-Fold Prediction** โดยมีหลักการสำคัญดังนี้:
-1. **Isolation of Evaluation & Tuning:** ในแต่ละ Outer Fold ($k = 1, \dots, 5$) ข้อมูลถูกแบ่งออกเป็น Training Set (80%) และ Validation Set (20%) โดยกระบวนการปรับจูน Hyperparameters (`GridSearchCV` ผ่าน Inner CV) และ Feature Scaling (`StandardScaler` ภายใน `Pipeline`) จะกระทำ**เฉพาะบน Training Set** เท่านั้น
-2. **Model Re-initialization:** ใช้คำสั่ง `clone()` เพื่อสร้างอินสแตนซ์ของโมเดลใหม่ที่ปราศจากความรู้เดิมในทุกๆ รอบของ Outer Fold เพื่อรับประกันว่า Validation Set ในแต่ละรอบไม่เคยถูกพบเห็นโดยโมเดลที่ทำการทำนาย
-3. **Pooled Out-of-Fold Evaluation:** นำค่าความน่าจะเป็น ($\hat{p}$) จาก Validation Set ของทั้ง 5 รอบมาประกอบรวมกันกลับไปยังดัชนีเดิมจนครบ 100% ของชุดข้อมูล ($N = 1,000$) และตัดสินคลาสด้วยเกณฑ์ความน่าจะเป็นคงที่ (**Fixed Threshold = 0.4**) เพื่อสร้าง Confusion Matrix ภาพรวม
+1. **Custom Scorer at Fixed Threshold (`0.4`):** แทนที่จะใช้ค่า Default Threshold (`0.5`) เราสร้าง Custom F1 Scorer ที่แปลงความน่าจะเป็น (`predict_proba`) เป็นคลาสด้วย Threshold = `0.4` เพื่อให้ความสำคัญกับการจับกลุ่มเสี่ยง (Recall) มากขึ้น
+2. **Preventing Data Leakage with Pipeline:** นำขั้นตอน `StandardScaler` ไปรวมไว้ใน `Pipeline` เพื่อป้องกันไม่ให้ข้อมูลจาก Validation Set รั่วไหลเข้าสู่กระบวนการคำนวณค่าเฉลี่ยและส่วนเบี่ยงเบนมาตรฐาน
+3. **Nested Cross-Validation (5×3):**
+   * **Outer CV (5 Folds):** แบ่งข้อมูลแบบ `StratifiedKFold` (80% Train / 20% Validation) เพื่อใช้ประเมินผลและคัดเลือกโมเดลผู้ชนะ
+   * **Inner CV (3 Folds):** ทำ `GridSearchCV` ค้นหา Hyperparameter ที่ดีที่สุดจากข้อมูล Outer Training (80%) เท่านั้น
+4. **Out-of-Fold (OOF) Prediction:** รวบรวมค่าความน่าจะเป็นจากการทำนาย Outer Validation ของทั้ง 5 Folds มาต่อรวมกันให้ครบ 100% (1,000 แถว) เพื่อใช้สร้าง Confusion Matrix และทำ Error Analysis
 
-## Performance Evaluation Summary
-โมเดลที่ผ่านการคัดเลือกเป็นอันดับหนึ่งคือ **Logistic Regression** โดยผลลัพธ์จากการประเมินแบบ Pooled Out-of-Fold (Threshold = `0.4`) แสดงรายละเอียดดังตารางต่อไปนี้:
+---
 
-| Metric | Value | Description |
-| :--- | :---: | :--- |
-| **Accuracy** | `[91.30]%` | ความถูกต้องโดยรวมของโมเดล |
-| **Precision** | `[82.91]%` | ความแม่นยำในการทำนายกลุ่มเสี่ยง (Class 1) |
-| **Recall (Sensitivity)** | `[88.81]%` | ความสามารถในการตรวจจับกลุ่มเสี่ยงที่เกิดขึ้นจริง |
-| **F1-Score (Pooled OOF)** | `[0.8576]` | ค่าเฉลี่ยฮาร์มอนิกระหว่าง Precision และ Recall จากข้อมูลรวม 1,000 แถว |
-| **ROC-AUC** | `[0.9778]` | ประสิทธิภาพในการจำแนกคลาสในทุกระดับ Threshold |
-| **Nested CV F1 (Mean ± Std)** | `[0.8574 ± 0.0169]` | ค่าเฉลี่ยและความเสถียร (Stability) ของโมเดลข้าม 5 Outer Folds |
+## โมเดลที่นำมาเปรียบเทียบ (Models & Hyperparameters)
 
-### Confusion Matrix Analysis ($N = 1,000$, Threshold = 0.4)
+การทดลองเปรียบเทียบ 3 อัลกอริทึมหลัก ได้แก่:
+* **Logistic Regression:** จูนค่า `C`, `penalty` (`l1`, `l2`), `solver` (`liblinear`, `saga`), และ `class_weight`
+* **Random Forest:** จูนค่า `n_estimators`, `max_depth`, และ `class_weight`
+* **XGBoost:** จูนค่า `n_estimators`, `max_depth`, `learning_rate` (โดยกำหนด `scale_pos_weight = 1` เพื่อไม่ใช้สัดส่วนคลาสจาก Validation Labels)
 
-| Actual \ Predicted | Normal (0) | Risk (1) |
+---
+
+## ผลการเปรียบเทียบโมเดล (Nested CV Results)
+
+จากการรัน Nested Cross-Validation (5 Outer Folds) ได้ผลคะแนน F1-Score ดังนี้:
+
+| Model | Fold 1 | Fold 2 | Fold 3 | Fold 4 | Fold 5 | Mean F1 | Std F1 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Logistic Regression 🏆** | 0.8361 | 0.8730 | 0.8780 | 0.8595 | 0.8403 | **0.8574** | 0.0169 |
+| **XGBoost** | 0.8361 | 0.8462 | 0.8710 | 0.8413 | 0.8571 | 0.8503 | **0.0125** |
+| **Random Forest** | 0.8217 | 0.7869 | 0.8595 | 0.8333 | 0.8217 | 0.8246 | 0.0234 |
+
+**สรุปโมเดลที่ดีที่สุด:** **Logistic Regression** ทำคะแนนเฉลี่ย Nested CV F1 ได้สูงสุดที่ **0.8574 ± 0.0169** จึงได้รับเลือกเป็นโมเดลผู้ชนะ (Winning Model Family)
+
+
+
+## ประสิทธิภาพแบบ Out-of-Fold (OOF) ของโมเดลผู้ชนะ
+
+เมื่อนำผลทำนาย OOF ทั้ง 5 Folds (รวม 1,000 แถว) ของ **Logistic Regression** มาประเมินที่ Threshold = `0.4`:
+
+### Summary Metrics
+* **Accuracy:** `0.9130` (91.3%)
+* **Precision (Risk):** `0.8291`
+* **Recall (Risk):** `0.8881`
+* **Global OOF F1:** `0.8576`
+* **OOF ROC-AUC:** `0.9778`
+
+### Confusion Matrix Breakdown
+| Prediction Result | จำนวน (แถว) | สัดส่วน (%) |
 | :--- | :---: | :---: |
-| **Normal (0)** | **TN = 651** | FP = 54 |
-| **Risk (1)** | FN = 33 | **TP = 262** |
+| **True Negative (TN)** — ทายปกติถูก | 651 | 65.1% |
+| **True Positive (TP)** — ทายเสี่ยงถูก | 262 | 26.2% |
+| **False Positive (FP)** — ทายว่าเสี่ยงแต่จริงๆ ปกติ | 54 | 5.4% |
+| **False Negative (FN)** — ทายว่าปกติแต่จริงๆ เสี่ยง | 33 | 3.3% |
 
-**ข้อสังเกตเชิงปริมาณ:** ค่าส่วนเบี่ยงเบนมาตรฐาน (Std F1) อยู่ในระดับต่ำ แสดงให้เห็นว่าโมเดลมีความเสถียรและไม่ไวต่อการสุ่มแบ่งข้อมูล นอกจากนี้ การเลือกใช้ Threshold ที่ `0.4` (ต่ำกว่าค่ามาตรฐาน 0.5) ช่วยลดจำนวน **False Negative (FN)** ซึ่งเป็นกลุ่มเสี่ยงที่โมเดลอาจตรวจไม่พบให้อยู่ในระดับต่ำ (`33` ราย)
 
-**(Best Hyperparameters) ในเเต่ละรอบของ Fold ทั้งหมด 5 รอบ**
+## การสร้าง Final Model สำหรับใช้งานจริง
 
-| Fold | F1-Score | `logreg__C` | `logreg__class_weight` | `logreg__max_iter` | `logreg__penalty` | `logreg__solver` |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Fold 1 | 0.8361 | 1 | None | 1000 | l2 | liblinear |
-| Fold 2 | 0.8730 | 10 | None | 1000 | l1 | liblinear |
-| Fold 3 | 0.8780 | 1 | None | 1000 | l2 | liblinear |
-| Fold 4 | 0.8595 | 1 | None | 1000 | l2 | saga |
-| Fold 5 | 0.8403 | 1 | None | 1000 | l1 | liblinear |
-
-**พารามิเตอร์ที่ดีที่สุด (Best Hyperparameters):** หลังจากการทำ  Nested Out-of-Fold (OOF) Prediction
-```python
-{
-'logreg__C': 1, 'logreg__class_weight': None, 'logreg__max_iter': 1000,
-'logreg__penalty': 'l2', 'logreg__solver': 'liblinear'
-}
-```
----
-
-## Error Analysis & Insights
-
-การวิเคราะห์ความผิดพลาดมุ่งเน้นไปที่การตรวจสอบกรณีที่โมเดลทำนายคลาดเคลื่อน (FP และ FN) โดยเรียงลำดับตามค่าความน่าจะเป็น (`Prob_Class_1`):
-
-* **False Positive (FP = 54 กรณี):** กรณีที่ข้อมูลจริงเป็น Normal (0) แต่โมเดลทำนายเป็น Risk (1) ด้วยความมั่นใจสูง มักเกิดจากกลุ่มตัวอย่างที่มีคุณลักษณะคาบเกี่ยวกับกลุ่มเสี่ยง ซึ่งในเชิงการประยุกต์ใช้งานจริงถือเป็นความผิดพลาดที่ยอมรับได้มากกว่า FN (Conservative Decision)
-* **False Negative (FN = 33 กรณี):** กรณีที่ข้อมูลจริงเป็น Risk (1) แต่โมเดลทำนายเป็น Normal (0) การเปรียบเทียบค่าเฉลี่ยของ Features (`groupby('Result_Type').mean()`) ช่วยระบุได้ว่าตัวแปรใดมีแนวโน้มทำให้โมเดลประเมินความเสี่ยงต่ำกว่าความเป็นจริง เพื่อนำไปใช้ปรับปรุง Feature Engineering ต่อไป
-
----
-
-## Final Model Production Strategy
-
-เนื่องจากโมเดลทั้ง 5 ตัวที่สร้างขึ้นในลูป Nested CV มีวัตถุประสงค์เพื่อการ **ประเมินผลอย่างปราศจากอคติ (Unbiased Evaluation)** เท่านั้น เมื่อผ่านการตรวจสอบความเสถียรแล้ว การสร้างโมเดลตัวสุดท้าย (`final_model`) เพื่อนำไปใช้งานจริงจะดำเนินการดังนี้:
-
-1. สร้าง Pipeline เปล่าตัวใหม่ด้วยคำสั่ง `clone(winner_config['pipeline'])`
-2. กำหนดค่า Hyperparameters ด้วยชุดที่มีความเสถียรสูงสุด (`most_common_params`)
-3. ฝึกสอนโมเดลด้วยชุดข้อมูลทั้งหมด **100% ($N = 1,000$)** เพื่อให้โมเดลเรียนรู้รูปแบบข้อมูลได้อย่างครบถ้วนที่สุดก่อนนำไป Deploy
-
----
+1. **ความเสถียรของ Hyperparameter:** จาก 5 Outer Folds ชุดพารามิเตอร์ที่ถูกเลือกบ่อยที่สุด (2/5 Folds) คือ `C=1, penalty='l2', solver='liblinear', class_weight=None`
+2. **การเทรนโมเดลจริง (Final Refit):** เพื่อไม่ให้เสียข้อมูลไปเปล่าๆ 20% หลังจากทราบแล้วว่า **Logistic Regression** คือตระกูลโมเดลที่ดีที่สุด และมีค่า F1 คาดหวังอยู่ที่ ~`0.8574` จึงนำข้อมูลทั้งหมด 100% (1,000 แถว) มาทำ `GridSearchCV` ใหม่อีกครั้งเพื่อสร้าง `final_best_model`
+   * **Final Model Parameters:** `{'logreg__C': 0.1, 'logreg__class_weight': None, 'logreg__max_iter': 1000, 'logreg__penalty': 'l1', 'logreg__solver': 'saga'}`
+   * *(หมายเหตุ: ตัวเลข `0.8574` จาก Nested CV คือค่าที่ใช้อ้างอิงประสิทธิภาพจริงของโมเดล ส่วน `final_best_model` มีหน้าที่นำไปใช้ทำนายข้อมูลใหม่ในอนาคต)*
+   * 
+## โครงสร้างการทำงาน (Pipeline Flow)
+[1,000 Rows Dataset]
+        │
+        ▼
+[Nested CV: 5 Outer × 3 Inner Folds] ──► เปรียบเทียบ LogReg / RF / XGBoost
+        │
+        ▼
+[Select Winner: Logistic Regression] (Mean Nested CV F1 = 0.8574)
+        │
+        ├──► [OOF Predictions (1,000 rows)] ──► Confusion Matrix & Error Analysis
+        │
+        └──► [Refit GridSearchCV on 100% Data] ──► final_best_model (Ready for Deployment)
 
 
 
